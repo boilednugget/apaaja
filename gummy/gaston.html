@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon cher Gaston</title>
+    <style>
+        /* ==========================================================================
+           BAGIAN UTAMA UNTUK CUSTOM (UBAH SESUAI KEINGINANMU DI SINI)
+           ========================================================================== */
+        :root {
+            /* 1. FONT (Jenis & Ukuran) */
+            --font-utama: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Jenis font global */
+            --font-tulisan-tangan: 'Georgia', serif; /* Font untuk surat di dalam amplop agar estetik */
+            --ukuran-font-teks: 16px;
+            --ukuran-font-judul: 28px;
+
+            /* 2. WARNA BACKGROUND PER HALAMAN */
+            --bg-halaman-1: #d5aab6; /* Background Game */
+            --bg-halaman-2: #b75777; /* Background Amplop */
+            --bg-halaman-3: #f0f8ff; /* Background Musik */
+            --bg-halaman-4: #b5588c; /* Background Surat & Foto */
+
+            /* 3. WARNA TOMBOL NAVIGASI */
+            --warna-tombol: #ff6b81;
+            --warna-tombol-hover: #ff4757;
+            --warna-teks-tombol: #ffffff;
+        }
+
+        /* ==========================================================================
+           CSS GLOBAL & LAYOUT
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: var(--font-utama);
+            font-size: var(--ukuran-font-teks);
+            overflow: hidden;
+            background-color: #000;
+        }
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-in-out;
+            padding: 20px;
+            text-align: center;
+        }
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        h1 {
+            font-size: var(--ukuran-font-judul);
+            color: #d63031;
+            margin-bottom: 20px;
+        }
+        
+        /* Tombol Navigasi */
+        .nav-btn {
+            margin-top: 30px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: var(--warna-tombol);
+            color: var(--warna-teks-tombol);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .nav-btn:hover {
+            background-color: var(--warna-tombol-hover);
+            transform: translateY(-2px);
+        }
+        .nav-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ==========================================================================
+           HALAMAN 1: MINI GAME (TANGKAP HATI)
+           ========================================================================== */
+        #page1 { background-color: var(--bg-halaman-1); }
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 400px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid #ff6b81;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            cursor: crosshair;
+        }
+        .game-heart {
+            position: absolute;
+            font-size: 30px;
+            cursor: pointer;
+            user-select: none;
+            animation: floatUp 4s linear infinite;
+        }
+        #bow-arrow {
+            position: absolute;
+            bottom: 10px;
+            left: 50px;
+            font-size: 40px;
+            transform: translateX(-50%);
+            pointer-events: none;
+            transition: left 0.1s ease;
+        }
+        #score-board {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff4757;
+            margin-bottom: 10px;
+        }
+
+        /* ==========================================================================
+           HALAMAN 2: AMPLOP INTERAKTIF
+           ========================================================================== */
+        #page2 { background-color: var(--bg-halaman-2); }
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background-color: #f190a7;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-top: 50px;
+        }
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -100px; left: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-bottom: 100px solid #f190a7;
+            transform-origin: bottom;
+            transition: transform 0.4s ease;
+            z-index: 3;
+        }
+        .envelope-wrapper.open::before {
+            transform: rotateX(180deg) translateY(100px);
+            z-index: 1;
+        }
+        .letter {
+            position: absolute;
+            bottom: 5px; left: 10px;
+            width: 260px; height: 160px;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 5px;
+            transition: transform 0.5s ease;
+            z-index: 2;
+            overflow-y: auto;
+            box-shadow: 0 -5px 10px rgba(0,0,0,0.05);
+            font-family: var(--font-tulisan-tangan);
+            text-align: left;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .envelope-wrapper.open .letter {
+            transform: translateY(-100px);
+            height: 200px;
+            z-index: 4;
+        }
+        .floating-heart {
+            position: absolute;
+            color: #ff4757;
+            font-size: 20px;
+            pointer-events: none;
+            animation: explode 1.5s ease-out forwards;
+            z-index: 5;
+        }
+
+        /* ==========================================================================
+           HALAMAN 3: MUSIC PLAYER
+           ========================================================================== */
+        #page3 { background-color: var(--bg-halaman-3); }
+        .playlist {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f8f9fa;
+            margin: 12px 0;
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 5px solid var(--warna-tombol);
+        }
+        .track-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        audio {
+            width: 100%;
+            height: 35px;
+        }
+
+        /* ==========================================================================
+           HALAMAN 4: SURAT PANJANG & FOTO
+           ========================================================================== */
+        #page4 { 
+            background-color: var(--bg-halaman-4); 
+            overflow-y: auto;
+            justify-content: flex-start;
+        }
+        .final-container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+        /* Grid Foto */
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .photo-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 4px solid white;
+        }
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* Surat Panjang */
+        .long-love-letter {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            text-align: left;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 40px;
+        }
+
+        /* ==========================================================================
+           ANIMASI-ANIMASI
+           ========================================================================== */
+        @keyframes floatUp {
+            0% { transform: translateY(420px) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-50px) scale(1.1); opacity: 0; }
+        }
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================================
+       HALAMAN 1: MINI GAME TANGKAP HATI
+       ========================================================================== -->
+    <div id="page1" class="page active">
+        <h1>Try to catch all of this heart</h1>
+        <div id="score-board">Congratulations! you are winning my heart, Gaston: <span id="score">0</span> / 10</div>
+        
+        <div id="game-container">
+            <!-- Busur dan Panah yang mengikuti gerakan mouse -->
+            <div id="bow-arrow">🏹</div>
+        </div>
+
+        <button id="btn-to-page2" class="nav-btn" onclick="nextPage(2)" disabled>To the next page</button>
+    </div>
+
+
+    <!-- ==========================================================================
+       HALAMAN 2: AMPLOP INTERAKTIF
+       ========================================================================== -->
+    <div id="page2" class="page">
+        <h1>Ada surat, sayangnya bukan surat tanah</h1>
+        <p style="color: #666; margin-bottom: 10px;">Open this</p>
+        
+        <div class="envelope-wrapper" onclick="openEnvelope(this, event)">
+            <div class="letter">
+                <!-- CUSTOM TULISAN DI DALAM AMPLOP DI SINI -->
+                <strong>There you are, dearest:</strong><br><br>
+                Udah sampe sini aja lu😝<br>
+                I just wanna say that i do love, love, love u so bad sayang. Beli baju di pasar Ciputat, I love you from the bottom of my heart, Gaston.<br><br>
+                <i>BTW, can i be ur book without the K?</i>
+            </div>
+        </div>
+
+        <button class="nav-btn" onclick="nextPage(3)">Next please</button>
+    </div>
+
+
+    <!-- ==========================================================================
+       HALAMAN 3: PLAYLIST MUSIK
+       ========================================================================== -->
+    <div id="page3" class="page">
+        <h1>Goyang bareng Morgan</h1>
+        
+        <div class="playlist">
+            <!-- LAGU 1 dari YouTube -->
+            <div class="track">Sayangi gw ibarat besok kiamat</div>
+                <!-- GANTI Teks aK8Qp6Uqce4 di bawah dengan ID video YouTube kamu -->
+                <iframe width="100%" height="80" 
+                    src="https://www.youtube.com/embed/zZl4PWa0OE7UGZQw?rel=0" 
+                    title="YouTube video player" frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <!-- LAGU 2 dari YouTube -->
+            <div class="track">
+                <div class="track-title">Nungguin lu sampe subuh juga gw jabanin</div>
+                <!-- GANTI Teks SK79DPq8b90 dengan ID video YouTube kedua -->
+                <iframe width="100%" height="80" 
+                    src="https://www.youtube.com/embed/l76xdPNnyXX7aCus?rel=0" 
+                    title="YouTube video player" frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <!-- LAGU 3 dari YouTube -->
+            <div class="track">
+                <div class="track-title">Apapun buat lu</div>
+                <!-- GANTI Teks sNiwVsUK7HI dengan ID video YouTube ketiga -->
+                <iframe width="100%" height="80" 
+                    src="https://www.youtube.com/embed/wB6ewlwdlqTzLqIj?rel=0" 
+                    title="YouTube video player" frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <button class="nav-btn" onclick="nextPage(4)">Terakhir ya, jompo gw jir</button>
+    </div>
+
+
+    <!-- ==========================================================================
+       HALAMAN 4: SURAT UTAMA & GALERI FOTO
+       ========================================================================== -->
+    <div id="page4" class="page">
+        <div class="final-container">
+            <h1>Lets keep it close</h1>
+            
+            <!-- GALERI FOTO (Ganti src="nama_foto.jpg" dengan file fotomu sendiri) -->
+            <div class="photo-gallery">
+                <div class="photo-box">
+                    <img src="https://picsum.photos/300/300?random=1" alt="Foto Bersama 1">
+                </div>
+                <div class="photo-box">
+                    <img src="https://picsum.photos/300/300?random=2" alt="Foto Bersama 2">
+                </div>
+                <div class="photo-box">
+                    <img src="https://picsum.photos/300/300?random=3" alt="Foto Bersama 3">
+                </div>
+                <div class="photo-box">
+                    <img src="https://picsum.photos/300/300?random=4" alt="Foto Bersama 4">
+                </div>
+            </div>
+
+            <!-- CUSTOM SURAT PANJANG DI SINI -->
+            <div class="long-love-letter">
+                <h3>Untuk Semestaku,</h3><br>
+                <p>Di sini kamu bisa menuliskan surat yang panjang sekali untuk pacarmu. Tuliskan semua perasaanmu, kenangan indah yang sudah kalian lalui bersama, harapan-harapan kamu untuk hubungan kalian ke depannya, atau ucapan terima kasih yang tulus.</p><br>
+                <p>Website ini dibuat khusus cuma buat kamu, sebagai pengingat kalau di dunia yang luas ini, aku punya satu orang yang paling berharga. Semoga kamu suka sama kejutan kecil ini ya sayang! Tetap sama aku terus yaaa.</p><br>
+                <p style="text-align: right; font-weight: bold;">Dari Pacar Tersayangmu ❤️</p>
+            </div>
+
+            <button class="nav-btn" onclick="nextPage(1)" style="margin-bottom: 50px;">Main Game Lagi ↩️</button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+       LOGIKA JAVASCRIPT
+       ========================================================================== */ -->
+    <script>
+        // Fungsi untuk Perpindahan Halaman
+        function nextPage(pageNumber) {
+            // Hentikan semua audio jika berpindah halaman agar musik tidak tabrakan
+            const audios = document.querySelectorAll('audio');
+            audios.forEach(audio => audio.pause());
+
+            // Ganti halaman aktif
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(`page${pageNumber}`).classList.add('active');
+        }
+
+        /* LOGIKA HALAMAN 1: GAME TANGKAP HATI */
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+        const nextBtn = document.getElementById('btn-to-page2');
+        const bowArrow = document.getElementById('bow-arrow');
+        let score = 0;
+        let gameInterval;
+
+        // Menggerakkan busur panah mengikuti kursor di dalam kotak game
+        gameContainer.addEventListener('mousemove', (e) => {
+            const rect = gameContainer.getBoundingClientRect();
+            let x = e.clientX - rect.left;
+            // Batasi agar tidak keluar kotak
+            if(x < 20) x = 20;
+            if(x > rect.width - 20) x = rect.width - 20;
+            bowArrow.style.left = `${x}px`;
+        });
+
+        // Untuk Touchscreen (HP)
+        gameContainer.addEventListener('touchmove', (e) => {
+            const rect = gameContainer.getBoundingClientRect();
+            let x = e.touches[0].clientX - rect.left;
+            if(x < 20) x = 20;
+            if(x > rect.width - 20) x = rect.width - 20;
+            bowArrow.style.left = `${x}px`;
+        });
+
+        function spawnHeart() {
+            if (score >= 10) {
+                clearInterval(gameInterval);
+                return;
+            }
+            const heart = document.createElement('div');
+            heart.classList.add('game-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * (gameContainer.clientWidth - 40) + 'px';
+            
+            // Logika ketika hati di-klik/di-tap (dianggap tertembak panah)
+            heart.addEventListener('click', () => {
+                score++;
+                scoreDisplay.textContent = score;
+                heart.remove();
+                
+                if (score >= 10) {
+                    nextBtn.disabled = false;
+                    alert("Hebat! Kamu berhasil menangkap 10 hati. Sekarang klik tombol di bawah untuk membuka kejutan! 🎉");
+                }
+            });
+
+            gameContainer.appendChild(heart);
+
+            // Hapus otomatis jika hati lolos ke atas luar kotak
+            setTimeout(() => {
+                if(heart.parentElement) heart.remove();
+            }, 4000);
+        }
+
+        // Jalankan kemunculan hati secara berkala
+        gameInterval = setInterval(spawnHeart, 1000);
+
+
+        /* LOGIKA HALAMAN 2: ANIMASI AMPLOP */
+        function openEnvelope(element, event) {
+            // Jika amplop belum terbuka, jalankan animasi ledakan hati
+            if (!element.classList.contains('open')) {
+                element.classList.add('open');
+                
+                // Membuat efek 15 hati kecil menyembur keluar
+                for (let i = 0; i < 15; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('floating-heart');
+                    heart.innerHTML = '❤️';
+                    
+                    // Koordinat acak untuk arah semburan (efek ledakan)
+                    const x = (Math.random() - 0.5) * 300;
+                    const y = -(Math.random() * 200 + 50);
+                    heart.style.setProperty('--x', `${x}px`);
+                    heart.style.setProperty('--y', `${y}px`);
+                    
+                    // Posisikan awal di tengah-tengah amplop
+                    heart.style.left = '50%';
+                    heart.style.top = '20%';
+                    
+                    element.appendChild(heart);
+                    
+                    // Hapus elemen hati setelah animasi selesai
+                    setTimeout(() => heart.remove(), 1500);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
